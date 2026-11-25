@@ -245,6 +245,7 @@ export async function initPage({ active = '', title = '', back = null, menu = tr
       <a href="guide.html">${icon('info')} הוראות שימוש</a>
       <a href="feedback.html">${icon('message-circle')} ספרו לנו</a>
       <button id="pushBtn" type="button" style="display:none">${icon('bell')} <span>התראות</span></button>
+      <button id="pushOffBtn" type="button" style="display:none">${icon('bell')} <span>כבה התראות</span></button>
       <button id="refreshBtn" type="button">🔄 <span>רענון האפליקציה</span></button>
       <div id="verTxt" class="note" style="text-align:center;margin:6px 0 0"></div>
       <button id="langBtn" type="button">🌐 <span>${getLang() === 'en' ? 'עברית' : 'English'}</span></button>
@@ -260,18 +261,26 @@ export async function initPage({ active = '', title = '', back = null, menu = tr
     document.getElementById('menuBtn')?.addEventListener('click', () => drawer.classList.remove('hidden'));
     drawer.querySelector('.drawer-bg').addEventListener('click', () => drawer.classList.add('hidden'));
     import('./push.js').then(async P => {
-      const b = drawer.querySelector('#pushBtn'), lab = b.querySelector('span');
+      const b = drawer.querySelector('#pushBtn'), lab = b.querySelector('span'), offB = drawer.querySelector('#pushOffBtn');
       const draw = async () => {
         const st = await P.pushState();
         b.style.display = '';
         lab.textContent = st === 'on' ? 'התראות פעילות ✓' : st === 'denied' ? 'התראות חסומות (בהגדרות הטלפון)' : st === 'unsupported' ? (P.isIOS() && !P.isStandalone() ? 'התראות: פתחו מהאייקון במסך הבית' : 'התראות לא נתמכות כאן') : 'הפעל התראות';
         b.dataset.st = st;
+        offB.style.display = st === 'on' ? '' : 'none';
         if (st === 'on' && sessionStorage.getItem('pushSynced') !== '1') { try { await P.syncPush(session.user.id); sessionStorage.setItem('pushSynced', '1'); } catch (_) {} }
       };
       b.addEventListener('click', async () => {
         if (b.dataset.st === 'on') { try { await P.syncPush(session.user.id); const r = await P.sendTestPush(); showToast(r && r.sent ? 'נשלחה התראת בדיקה ✓' : 'המכשיר עודכן, אך לא נשלחה התראה (' + ((r && r.devices) || 0) + ' מכשירים)', !(r && r.sent)); } catch (e) { showToast('הבדיקה נכשלה: ' + e.message, true); } return; }
         if (b.dataset.st !== 'off') return;
         try { await P.enablePush(session.user.id); showToast('ההתראות הופעלו במכשיר הזה'); } catch (e) { showToast((e.message === 'denied' ? 'לא אושרו התראות' : 'ההפעלה נכשלה') + (e.detail ? ': ' + e.detail : ''), true); }
+        draw();
+      });
+      offB.addEventListener('click', async () => {
+        const lb = offB.querySelector('span');
+        if (offB.dataset.ask !== '1') { offB.dataset.ask = '1'; lb.textContent = 'לחצו שוב לאישור הכיבוי'; setTimeout(() => { offB.dataset.ask = ''; lb.textContent = 'כבה התראות'; }, 4000); return; }
+        offB.dataset.ask = ''; lb.textContent = 'כבה התראות';
+        try { await P.disablePush(); sessionStorage.removeItem('pushSynced'); try { localStorage.setItem('pushBarOff', String(Date.now() + 3650 * 864e5)); } catch (_) {} showToast('ההתראות כובו במכשיר הזה'); } catch (e) { showToast('הכיבוי נכשל: ' + e.message, true); }
         draw();
       });
       draw();

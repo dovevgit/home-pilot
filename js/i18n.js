@@ -52,7 +52,8 @@ const D = {
   'משימות': 'Tasks', 'היסטוריה': 'History',
   'התראות פעילות ✓': 'Notifications on ✓', 'התראות חסומות (בהגדרות הטלפון)': 'Notifications blocked (in phone settings)',
   'התראות: פתחו מהאייקון במסך הבית': 'Notifications: open from the home screen icon', 'התראות לא נתמכות כאן': 'Notifications not supported here',
-  'הפעל התראות': 'Turn on notifications',
+  'הפעל התראות': 'Turn on notifications', 'כבה התראות': 'Turn off notifications', 'לחצו שוב לאישור הכיבוי': 'Tap again to confirm',
+  'ההתראות כובו במכשיר הזה': 'Notifications turned off for this device',
   'ההתראות הופעלו במכשיר הזה': 'Notifications turned on for this device', 'לא אושרו התראות': 'Notifications were not allowed',
   'ההפעלה נכשלה, נסו שוב': 'Could not turn on, try again', 'נשלחה התראת בדיקה ✓': 'Test notification sent ✓',
   'סיכום היום': "Today's summary", 'בני המשפחה': 'Family members', 'אין בקשות': 'No requests',
@@ -1563,7 +1564,8 @@ const P = [
   [/^הכרטיס של (.+)$/, "$1's card"],
   [/^השמירה נכשלה: (.*)$/, 'Saving failed: $1'],
   [/^(\d+\/\d+ )?הבא: (.+)$/, '$1Next: $2'],
-  [/^הבדיקה נכשלה: (.*)$/, 'The test failed: $1']
+  [/^הבדיקה נכשלה: (.*)$/, 'The test failed: $1'],
+  [/^הכיבוי נכשל: (.*)$/, 'Could not turn off: $1']
 ];
 
 const HEB = /[֐-׿]/;

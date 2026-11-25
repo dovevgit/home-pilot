@@ -47,6 +47,17 @@ export async function syncPush(userId) {
   if (error) throw new Error(error.message);
 }
 
+// כיבוי התראות במכשיר הזה: מבטל את הרישום בדפדפן ומוחק אותו מהשרת
+export async function disablePush() {
+  const reg = await swReady();
+  const sub = await reg.pushManager.getSubscription();
+  if (!sub) return;
+  const endpoint = sub.endpoint;
+  try { await sub.unsubscribe(); } catch (_) {}
+  const { error } = await supabase.from('push_subs').delete().eq('endpoint', endpoint);
+  if (error) throw new Error(error.message);
+}
+
 export async function sendTestPush() {
   const { data, error } = await supabase.functions.invoke('push', { body: { action: 'test' } });
   if (error) throw new Error('test');
